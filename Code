@@ -1,0 +1,848 @@
+
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brief & Estrategia de Marca</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .form-step {
+      display: none;
+    }
+    .form-step.active {
+      display: block;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Estilos de impresión para generar el reporte */
+    @media print {
+      body { background: white !important; color: black !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .shadow-xl, .shadow-md, .shadow-sm { box-shadow: none !important; }
+      .border-gray-100 { border-color: #e5e7eb !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
+
+  <!-- Header / Nav -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-bold text-xl shadow-md">
+          M
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900 leading-tight">Branding Brief Generator</h1>
+          <p class="text-xs text-slate-500">Recolección de parámetros de marca</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-2">
+        <button onclick="resetForm()" class="text-xs text-slate-500 hover:text-rose-600 px-3 py-2 rounded-lg transition-colors">
+          <i class="fa-solid fa-rotate-right mr-1"></i> Reiniciar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+
+    <!-- Progress Indicator (Navegación de Pasos) -->
+    <div class="no-print mb-8">
+      <div class="flex justify-between items-center mb-2 overflow-x-auto py-2">
+        <div class="flex items-center space-x-2 min-w-max">
+          <button onclick="goToStep(1)" id="step-btn-1" class="step-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-sm flex items-center">
+            <span class="w-5 h-5 rounded-full bg-white/20 text-white flex items-center justify-center text-[10px] mr-1.5">1</span> Marca
+          </button>
+          <div class="w-4 h-0.5 bg-slate-200"></div>
+          <button onclick="goToStep(2)" id="step-btn-2" class="step-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-600 flex items-center">
+            <span class="w-5 h-5 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center text-[10px] mr-1.5">2</span> Público Objetivo
+          </button>
+          <div class="w-4 h-0.5 bg-slate-200"></div>
+          <button onclick="goToStep(3)" id="step-btn-3" class="step-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-600 flex items-center">
+            <span class="w-5 h-5 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center text-[10px] mr-1.5">3</span> Estilo Visual
+          </button>
+          <div class="w-4 h-0.5 bg-slate-200"></div>
+          <button onclick="goToStep(4)" id="step-btn-4" class="step-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-600 flex items-center">
+            <span class="w-5 h-5 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center text-[10px] mr-1.5">4</span> Mercado & Mkt
+          </button>
+          <div class="w-4 h-0.5 bg-slate-200"></div>
+          <button onclick="goToStep(5)" id="step-btn-5" class="step-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-600 flex items-center">
+            <span class="w-5 h-5 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center text-[10px] mr-1.5">5</span> Jurídico
+          </button>
+          <div class="w-4 h-0.5 bg-slate-200"></div>
+          <button onclick="goToStep(6)" id="step-btn-6" class="step-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-600 flex items-center">
+            <span class="w-5 h-5 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center text-[10px] mr-1.5"><i class="fa-solid fa-check"></i></span> Resumen
+          </button>
+        </div>
+      </div>
+      <!-- Progress Bar -->
+      <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+        <div id="progress-bar" class="bg-indigo-600 h-1.5 transition-all duration-300 w-1/6"></div>
+      </div>
+    </div>
+
+    <!-- Container Form Formulario -->
+    <form id="brandForm" onsubmit="event.preventDefault();" class="no-print">
+
+      <!-- PASO 1: MARCA -->
+      <div class="form-step active" id="step-1">
+        <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200/80 mb-6">
+          <div class="border-b border-slate-100 pb-4 mb-6">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Sección 01</span>
+            <h2 class="text-2xl font-bold text-slate-900">Información de la Marca</h2>
+            <p class="text-slate-500 text-sm mt-1">Define las bases fundamentales y los valores morales que guiaran tu proyecto.</p>
+          </div>
+
+          <div class="space-y-6">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Nombre de la Marca / Proyecto</label>
+              <input type="text" id="nombreMarca" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" placeholder="Ej: Neovision Studio">
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Misión</label>
+              <p class="text-xs text-slate-500 mb-2">¿Qué hacemos? ¿Qué necesidad cubrimos? ¿Qué valor queremos aportar?</p>
+              <textarea id="mision" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" placeholder="Escribe aquí tu misión..."></textarea>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Visión</label>
+              <p class="text-xs text-slate-500 mb-2">¿Cómo queremos que sea nuestra comunidad o proyecto? ¿Qué cambio queremos lograr a largo plazo? ¿Qué queremos llegar a ser o construir?</p>
+              <textarea id="vision" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" placeholder="Escribe aquí tu visión..."></textarea>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100">
+              <h3 class="text-lg font-bold text-slate-900 mb-1">Valores Morales o Éticos</h3>
+              <p class="text-xs text-slate-500 mb-4">Elige 3 valores clave por los cuales te gustaría que reconozcan tu empresa.</p>
+
+              <!-- Valor 1 -->
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/60 mb-4 space-y-3">
+                <div class="font-medium text-sm text-indigo-700">Primer Valor</div>
+                <div>
+                  <input type="text" id="valor1_nombre" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Valor 1 (Ej: Sostenibilidad, Innovación, Transparentes...)">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">¿Por qué elegiste el primer valor?</label>
+                  <textarea id="valor1_porque" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Explicación..."></textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">¿Qué es lo que te caracteriza al aplicarlo?</label>
+                  <input type="text" id="valor1_caracteriza" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Acciones o detalles distintivos...">
+                </div>
+              </div>
+
+              <!-- Valor 2 -->
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/60 mb-4 space-y-3">
+                <div class="font-medium text-sm text-indigo-700">Segundo Valor</div>
+                <div>
+                  <input type="text" id="valor2_nombre" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Valor 2">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">¿Por qué elegiste el segundo valor?</label>
+                  <textarea id="valor2_porque" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Explicación..."></textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">¿Qué es lo que te caracteriza al aplicarlo?</label>
+                  <input type="text" id="valor2_caracteriza" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Acciones o detalles distintivos...">
+                </div>
+              </div>
+
+              <!-- Valor 3 -->
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/60 space-y-3">
+                <div class="font-medium text-sm text-indigo-700">Tercer Valor</div>
+                <div>
+                  <input type="text" id="valor3_nombre" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Valor 3">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">¿Por qué elegiste el tercer valor?</label>
+                  <textarea id="valor3_porque" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Explicación..."></textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">¿Qué es lo que te caracteriza al aplicarlo?</label>
+                  <input type="text" id="valor3_caracteriza" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Acciones o detalles distintivos...">
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 2: PUBLICO OBJETIVO -->
+      <div class="form-step" id="step-2">
+        <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200/80 mb-6">
+          <div class="border-b border-slate-100 pb-4 mb-6">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Sección 02</span>
+            <h2 class="text-2xl font-bold text-slate-900">Público Objetivo (Buyer Persona)</h2>
+            <p class="text-slate-500 text-sm mt-1">Describe a las personas a las que principalmente vas a dirigir tus productos o servicios.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Rango de Edad</label>
+              <input type="text" id="poEdad" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ej: 25 - 45 años">
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Género</label>
+              <select id="poGenero" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="Todos / Indistinto">Todos / Indistinto</option>
+                <option value="Mayoritariamente Femenino">Mayoritariamente Femenino</option>
+                <option value="Mayoritariamente Masculino">Mayoritariamente Masculino</option>
+                <option value="Otro / Específico">Otro / Específico</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Ubicación / Geografía</label>
+              <input type="text" id="poUbicacion" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ej: Ciudades principales de Latinoamérica / Global / Local (Madrid)">
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Intereses y Estilo de Vida</label>
+              <textarea id="poIntereses" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ej: Tecnología, vida saludable, viajes, diseño minimalista, negocios digitales..."></textarea>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Nivel Socioeconómico</label>
+              <select id="poNivel" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="Medio">Medio</option>
+                <option value="Medio - Alto">Medio - Alto</option>
+                <option value="Alto / Premium">Alto / Premium</option>
+                <option value="Accesible / Masivo">Accesible / Masivo</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 3: ESTILO VISUAL -->
+      <div class="form-step" id="step-3">
+        <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200/80 mb-6">
+          <div class="border-b border-slate-100 pb-4 mb-6">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Sección 03</span>
+            <h2 class="text-2xl font-bold text-slate-900">Estilo Visual e Identidad</h2>
+            <p class="text-slate-500 text-sm mt-1">Preferencias estéticas y elementos simbólicos deseados.</p>
+          </div>
+
+          <div class="space-y-6">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Paleta de Colores Preferida (Principal)</label>
+              <input type="text" id="paletaColores" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ej: Azul marino, dorado y blanco / Tonos tierra y verdes pastel">
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Estilo Visual General</label>
+              <select id="estiloVisual" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="Minimalista y Moderno">Minimalista y Moderno</option>
+                <option value="Elegante y Lujoso">Elegante y Lujoso</option>
+                <option value="Cálido y Humano">Cálido y Humano</option>
+                <option value="Juvenil, Dinámico y Divertido">Juvenil, Dinámico y Divertido</option>
+                <option value="Corporativo y Tradicional">Corporativo y Tradicional</option>
+                <option value="Orgánico y Ecológico">Orgánico y Ecológico</option>
+                <option value="Futurista / Tech">Futurista / Tech</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Tipografía de Preferencia</label>
+              <input type="text" id="tipografia" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ej: Sans-serif limpia (Geométrica), Serif elegante, Manuscrita/Script">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Presencia de Ícono en el Logo</label>
+                <select id="presenciaIcono" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none">
+                  <option value="Sí, un isotipo abstracto/geométrico">Sí, un isotipo abstracto/geométrico</option>
+                  <option value="Sí, una ilustración o figura figurativa">Sí, una ilustración o figura figurativa</option>
+                  <option value="Solo tipográfico (Logotipo de solo texto)">Solo tipográfico (Logotipo de solo texto)</option>
+                  <option value="Iniciales / Monograma">Iniciales / Monograma</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Metáforas o Símbolos deseados</label>
+                <input type="text" id="metaforas" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ej: Una hoja, un cohete, un puente, ondas de luz">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 4: MERCADO Y MARKETING -->
+      <div class="form-step" id="step-4">
+        <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200/80 mb-6">
+          <div class="border-b border-slate-100 pb-4 mb-6">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Sección 04</span>
+            <h2 class="text-2xl font-bold text-slate-900">Análisis de Mercado & Marketing</h2>
+            <p class="text-slate-500 text-sm mt-1">Referencias de la competencia y personalidad comunicacional de la marca.</p>
+          </div>
+
+          <div class="space-y-6">
+            <h3 class="text-md font-bold text-slate-800 uppercase tracking-wider text-xs">Competencia Directa e Inspiración</h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/70">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Competencia Directa 1</label>
+                <p class="text-[11px] text-slate-500 mb-2">Elige una empresa destacada por el sector</p>
+                <input type="text" id="comp1" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Nombre de la empresa / Marca">
+              </div>
+
+              <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/70">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Competencia Directa 2</label>
+                <p class="text-[11px] text-slate-500 mb-2">Empresa que te guste por hacer algo diferente</p>
+                <input type="text" id="comp2" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Nombre de la empresa + qué hace diferente">
+              </div>
+
+              <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/70">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Competencia Directa 3</label>
+                <p class="text-[11px] text-slate-500 mb-2">Empresa cuyo logo o imagen te agrade</p>
+                <input type="text" id="comp3" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Nombre de la empresa / Razones">
+              </div>
+
+              <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/70">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Competencia Directa 4</label>
+                <p class="text-[11px] text-slate-500 mb-2">Otra marca con característica de interés</p>
+                <input type="text" id="comp4" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Detalles de la marca">
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 space-y-4">
+              <h3 class="text-md font-bold text-slate-800 uppercase tracking-wider text-xs">Estrategia de Marketing & Identidad Ampliada</h3>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">Tono de Voz o Comunicación</label>
+                  <input type="text" id="tonoVoz" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Ej: Cercano, Profesional, Inspirador, Formal, Humorístico">
+                </div>
+
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">Personalidad de la Marca</label>
+                  <input type="text" id="personalidadMarca" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Ej: Innovadora, Amigable, Experta, Rebelde">
+                </div>
+
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">Paleta de Colores Secundaria</label>
+                  <input type="text" id="paletaSecundaria" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Colores complementarios o acentos">
+                </div>
+
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">Tipografía Corporativa Específica</label>
+                  <input type="text" id="tipoCorporativa" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Ej: Montserrat para títulos, Inter para cuerpo">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Propósito y Razón de Ser</label>
+                <textarea id="proposito" rows="2" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500" placeholder="¿Por qué existimos más allá de ganar dinero?"></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">Variaciones de Logo Necesarias</label>
+                  <input type="text" id="variacionesLogo" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Ej: Horizontal, Isotipo solo, Modo oscuro/claro">
+                </div>
+
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">Elementos Gráficos deseados</label>
+                  <input type="text" id="elementosGraficos" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Ej: Patrones geométicos, ilustraciones, texturas">
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 5: JURIDICO Y ESTRUCTURA -->
+      <div class="form-step" id="step-5">
+        <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200/80 mb-6">
+          <div class="border-b border-slate-100 pb-4 mb-6">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Sección 05</span>
+            <h2 class="text-2xl font-bold text-slate-900">Marco Jurídico & Estructura</h2>
+            <p class="text-slate-500 text-sm mt-1">Definición legal y de dimensión corporativa del negocio.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Tamaño de la Empresa</label>
+              <select id="jurTamano" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="Microempresa / Emprendimiento (1-5 personas)">Microempresa / Emprendimiento (1-5 personas)</option>
+                <option value="Pequeña Empresa (6-20 personas)">Pequeña Empresa (6-20 personas)</option>
+                <option value="Mediana Empresa (21-100 personas)">Mediana Empresa (21-100 personas)</option>
+                <option value="Gran Empresa (+100 personas)">Gran Empresa (+100 personas)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Estructura Legal</label>
+              <input type="text" id="jurEstructura" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ej: S.A.S, S.L., Persona Física / Autónomo, LLC">
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Sector Económico</label>
+              <input type="text" id="jurSector" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ej: Servicios, Tecnología, E-Commerce, Salud, Alimentos">
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Capital / Financiación</label>
+              <select id="jurCapital" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="Capital Propio (Bootstrapping)">Capital Propio (Bootstrapping)</option>
+                <option value="Inversionistas / Capital Privado">Inversionistas / Capital Privado</option>
+                <option value="Mixto">Mixto</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Organización Interna / Niveles</label>
+              <input type="text" id="jurOrganizacion" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ej: Estructura plana, Jerárquica por departamentos">
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Entorno de Operación</label>
+              <select id="jurEntorno" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="Digital / 100% Online">Digital / 100% Online</option>
+                <option value="Físico / Local Comercial">Físico / Local Comercial</option>
+                <option value="Híbrido (Físico + Digital)">Híbrido (Físico + Digital)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 6: BOTON VER RESUMEN -->
+      <div class="form-step" id="step-6">
+        <div class="bg-indigo-900 text-white p-8 rounded-2xl shadow-lg mb-6 text-center">
+          <div class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+            ✨
+          </div>
+          <h2 class="text-3xl font-extrabold mb-2">¡Información Completada!</h2>
+          <p class="text-indigo-200 max-w-xl mx-auto mb-6 text-sm">Has ingresado los parámetros clave para tu marca. Haz clic abajo para generar el reporte de branding consolidado.</p>
+          <button onclick="generarResumen()" class="px-8 py-3.5 bg-white text-indigo-900 hover:bg-slate-100 font-bold rounded-xl shadow-md transition transform active:scale-95">
+            Generar Resumen de Marca
+          </button>
+        </div>
+      </div>
+
+      <!-- Botones de Navegación del Formulario -->
+      <div class="flex justify-between items-center pt-2" id="form-controls">
+        <button type="button" onclick="prevStep()" id="prevBtn" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-100 transition hidden">
+          <i class="fa-solid fa-arrow-left mr-2"></i> Anterior
+        </button>
+
+        <button type="button" onclick="nextStep()" id="nextBtn" class="ml-auto px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium shadow-sm transition">
+          Siguiente <i class="fa-solid fa-arrow-right ml-2"></i>
+        </button>
+      </div>
+
+    </form>
+
+    <!-- REPORT VIEW / DOCUMENTO FINAL -->
+    <div id="summaryReport" class="hidden">
+
+      <div class="no-print flex justify-between items-center mb-6 bg-amber-50 border border-amber-200 p-4 rounded-xl">
+        <div class="flex items-center space-x-3 text-amber-900 text-sm">
+          <i class="fa-solid fa-circle-check text-amber-600 text-lg"></i>
+          <span>Este es el documento consolidado de la marca. Puedes imprimirlo o guardarlo como PDF.</span>
+        </div>
+        <div class="flex space-x-2">
+          <button onclick="window.print()" class="px-4 py-2 bg-slate-900 text-white rounded-lg text-sm font-medium hover:bg-slate-800 transition">
+            <i class="fa-solid fa-print mr-1.5"></i> Imprimir / PDF
+          </button>
+          <button onclick="copiarTexto()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition">
+            <i class="fa-solid fa-copy mr-1.5"></i> Copiar Texto
+          </button>
+          <button onclick="volverAEditar()" class="px-3 py-2 text-slate-600 hover:bg-slate-200 rounded-lg text-sm transition">
+            <i class="fa-solid fa-pen-to-square"></i> Editar
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white p-8 sm:p-12 rounded-2xl shadow-md border border-slate-200" id="printableArea">
+
+        <!-- Banner Encabezado -->
+        <div class="border-b-2 border-indigo-600 pb-6 mb-8 flex justify-between items-start">
+          <div>
+            <span class="text-xs font-bold text-indigo-600 tracking-widest uppercase">Documento de Branding</span>
+            <h1 class="text-3xl font-black text-slate-900 mt-1" id="resNombreMarca">Nombre de Marca</h1>
+            <p class="text-sm text-slate-500 mt-1">Parámetros de Marca y Brief Estratégico</p>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-400 block">Fecha de creación</span>
+            <span class="text-xs font-semibold text-slate-600" id="resFecha">--/--/----</span>
+          </div>
+        </div>
+
+        <!-- Grid de Secciones -->
+        <div class="space-y-8">
+
+          <!-- 1. Marca -->
+          <section>
+            <h3 class="text-lg font-bold text-indigo-900 border-b border-slate-200 pb-2 mb-4 flex items-center">
+              <i class="fa-solid fa-compass text-indigo-600 mr-2 text-base"></i> 1. Misión, Visión y Valores
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                <span class="text-xs font-bold text-slate-500 uppercase block mb-1">Misión</span>
+                <p class="text-sm text-slate-800" id="resMision">-</p>
+              </div>
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                <span class="text-xs font-bold text-slate-500 uppercase block mb-1">Visión</span>
+                <p class="text-sm text-slate-800" id="resVision">-</p>
+              </div>
+            </div>
+
+            <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Valores Morales y Éticos Seleccionados</h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="resValoresContainer">
+              <!-- Valores dinámicos -->
+            </div>
+          </section>
+
+          <!-- 2. Público Objetivo -->
+          <section>
+            <h3 class="text-lg font-bold text-indigo-900 border-b border-slate-200 pb-2 mb-4 flex items-center">
+              <i class="fa-solid fa-users text-indigo-600 mr-2 text-base"></i> 2. Público Objetivo
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-100 mb-3">
+              <div>
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Edad</span>
+                <span class="text-sm font-semibold text-slate-800" id="resEdad">-</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Género</span>
+                <span class="text-sm font-semibold text-slate-800" id="resGenero">-</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Nivel Socioeconómico</span>
+                <span class="text-sm font-semibold text-slate-800" id="resNivel">-</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Ubicación</span>
+                <span class="text-sm font-semibold text-slate-800" id="resUbicacion">-</span>
+              </div>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <span class="text-[11px] font-bold text-slate-400 uppercase block mb-1">Intereses y Estilo de Vida</span>
+              <p class="text-sm text-slate-800" id="resIntereses">-</p>
+            </div>
+          </section>
+
+          <!-- 3. Estilo Visual -->
+          <section>
+            <h3 class="text-lg font-bold text-indigo-900 border-b border-slate-200 pb-2 mb-4 flex items-center">
+              <i class="fa-solid fa-palette text-indigo-600 mr-2 text-base"></i> 3. Estilo Visual & Símbolos
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              <div class="p-3 bg-slate-50 rounded-lg">
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Paleta de Colores</span>
+                <span class="text-sm font-semibold text-slate-800" id="resPaleta">-</span>
+              </div>
+              <div class="p-3 bg-slate-50 rounded-lg">
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Estilo Visual</span>
+                <span class="text-sm font-semibold text-slate-800" id="resEstilo">-</span>
+              </div>
+              <div class="p-3 bg-slate-50 rounded-lg">
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Tipografía</span>
+                <span class="text-sm font-semibold text-slate-800" id="resTipo">-</span>
+              </div>
+              <div class="p-3 bg-slate-50 rounded-lg">
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Presencia de Ícono</span>
+                <span class="text-sm font-semibold text-slate-800" id="resIcono">-</span>
+              </div>
+              <div class="p-3 bg-slate-50 rounded-lg sm:col-span-2">
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Metáforas o Símbolos</span>
+                <span class="text-sm font-semibold text-slate-800" id="resMetaforas">-</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Mercado & Marketing -->
+          <section>
+            <h3 class="text-lg font-bold text-indigo-900 border-b border-slate-200 pb-2 mb-4 flex items-center">
+              <i class="fa-solid fa-chart-line text-indigo-600 mr-2 text-base"></i> 4. Mercado & Marketing
+            </h3>
+            
+            <div class="mb-4">
+              <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Competencia Directa y Referencias</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="resCompetenciaContainer">
+                <!-- Competidores -->
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <div>
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Tono de Voz</span>
+                <span class="text-sm text-slate-800" id="resTonoVoz">-</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Personalidad de Marca</span>
+                <span class="text-sm text-slate-800" id="resPersonalidad">-</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Propósito</span>
+                <span class="text-sm text-slate-800" id="resProposito">-</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Elementos Gráficos</span>
+                <span class="text-sm text-slate-800" id="resElementosGraficos">-</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. Jurídico -->
+          <section>
+            <h3 class="text-lg font-bold text-indigo-900 border-b border-slate-200 pb-2 mb-4 flex items-center">
+              <i class="fa-solid fa-scale-balanced text-indigo-600 mr-2 text-base"></i> 5. Estructura Jurídica y Empresa
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <div>
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Tamaño</span>
+                <span class="text-sm font-semibold text-slate-800" id="resJurTamano">-</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Estructura Legal</span>
+                <span class="text-sm font-semibold text-slate-800" id="resJurEstructura">-</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Sector Económico</span>
+                <span class="text-sm font-semibold text-slate-800" id="resJurSector">-</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Capital</span>
+                <span class="text-sm font-semibold text-slate-800" id="resJurCapital">-</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Organización</span>
+                <span class="text-sm font-semibold text-slate-800" id="resJurOrg">-</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-bold text-slate-400 uppercase block">Entorno</span>
+                <span class="text-sm font-semibold text-slate-800" id="resJurEntorno">-</span>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-auto no-print">
+    <div class="max-w-6xl mx-auto px-4 text-center text-xs text-slate-400">
+      Plataforma de generación de Briefing & Estrategia de Marca &copy; 2026
+    </div>
+  </footer>
+
+  <!-- Script Logic -->
+  <script>
+    let currentStep = 1;
+    const totalSteps = 6;
+
+    function updateStepUI() {
+      // Ocultar todos los pasos
+      for (let i = 1; i <= totalSteps; i++) {
+        const stepEl = document.getElementById(`step-${i}`);
+        if (stepEl) stepEl.classList.remove('active');
+
+        const btnEl = document.getElementById(`step-btn-${i}`);
+        if (btnEl) {
+          if (i === currentStep) {
+            btnEl.className = "step-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-sm flex items-center";
+          } else if (i < currentStep) {
+            btnEl.className = "step-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 flex items-center";
+          } else {
+            btnEl.className = "step-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-600 flex items-center";
+          }
+        }
+      }
+
+      // Mostrar el paso actual
+      const activeStep = document.getElementById(`step-${currentStep}`);
+      if (activeStep) activeStep.classList.add('active');
+
+      // Actualizar barra de progreso
+      const progressBar = document.getElementById('progress-bar');
+      progressBar.style.width = `${(currentStep / totalSteps) * 100}%`;
+
+      // Botones navegación
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+
+      if (currentStep === 1) {
+        prevBtn.classList.add('hidden');
+      } else {
+        prevBtn.classList.remove('hidden');
+      }
+
+      if (currentStep === totalSteps) {
+        nextBtn.classList.add('hidden');
+      } else {
+        nextBtn.classList.remove('hidden');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToStep(step) {
+      currentStep = step;
+      updateStepUI();
+    }
+
+    function nextStep() {
+      if (currentStep < totalSteps) {
+        currentStep++;
+        updateStepUI();
+      }
+    }
+
+    function prevStep() {
+      if (currentStep > 1) {
+        currentStep--;
+        updateStepUI();
+      }
+    }
+
+    function resetForm() {
+      if (confirm("¿Estás seguro de que deseas reiniciar todos los campos?")) {
+        document.getElementById('brandForm').reset();
+        document.getElementById('summaryReport').classList.add('hidden');
+        document.getElementById('brandForm').classList.remove('hidden');
+        document.getElementById('form-controls').classList.remove('hidden');
+        currentStep = 1;
+        updateStepUI();
+      }
+    }
+
+    function generarResumen() {
+      // Fecha actual
+      const hoy = new Date();
+      document.getElementById('resFecha').innerText = hoy.toLocaleDateString('es-ES');
+
+      // Nombre Marca
+      const nombre = document.getElementById('nombreMarca').value || 'Sin nombre definido';
+      document.getElementById('resNombreMarca').innerText = nombre;
+
+      // Misión y Visión
+      document.getElementById('resMision').innerText = document.getElementById('mision').value || 'No especificada';
+      document.getElementById('resVision').innerText = document.getElementById('vision').value || 'No especificada';
+
+      // Valores
+      const valoresContainer = document.getElementById('resValoresContainer');
+      valoresContainer.innerHTML = '';
+      
+      for (let i = 1; i <= 3; i++) {
+        const vNombre = document.getElementById(`valor${i}_nombre`).value;
+        const vPorque = document.getElementById(`valor${i}_porque`).value;
+        const vCaracteriza = document.getElementById(`valor${i}_caracteriza`).value;
+
+        if (vNombre || vPorque || vCaracteriza) {
+          const card = document.createElement('div');
+          card.className = "bg-slate-50 p-3 rounded-xl border border-slate-200/80 text-xs";
+          card.innerHTML = `
+            <div class="font-bold text-indigo-700 mb-1">${i}. ${vNombre || 'Valor ' + i}</div>
+            <p class="text-slate-600 mb-1"><span class="font-semibold text-slate-700">Por qué:</span> ${vPorque || 'N/A'}</p>
+            <p class="text-slate-600"><span class="font-semibold text-slate-700">Característica:</span> ${vCaracteriza || 'N/A'}</p>
+          `;
+          valoresContainer.appendChild(card);
+        }
+      }
+
+      if (valoresContainer.children.length === 0) {
+        valoresContainer.innerHTML = '<span class="text-xs text-slate-400">No se agregaron valores.</span>';
+      }
+
+      // Público Objetivo
+      document.getElementById('resEdad').innerText = document.getElementById('poEdad').value || 'N/A';
+      document.getElementById('resGenero').innerText = document.getElementById('poGenero').value;
+      document.getElementById('resUbicacion').innerText = document.getElementById('poUbicacion').value || 'N/A';
+      document.getElementById('resIntereses').innerText = document.getElementById('poIntereses').value || 'N/A';
+      document.getElementById('resNivel').innerText = document.getElementById('poNivel').value;
+
+      // Estilo Visual
+      document.getElementById('resPaleta').innerText = document.getElementById('paletaColores').value || 'N/A';
+      document.getElementById('resEstilo').innerText = document.getElementById('estiloVisual').value;
+      document.getElementById('resTipo').innerText = document.getElementById('tipografia').value || 'N/A';
+      document.getElementById('resIcono').innerText = document.getElementById('presenciaIcono').value;
+      document.getElementById('resMetaforas').innerText = document.getElementById('metaforas').value || 'N/A';
+
+      // Mercado & Competencia
+      const compContainer = document.getElementById('resCompetenciaContainer');
+      compContainer.innerHTML = '';
+      const comps = [
+        { title: 'Sector', val: document.getElementById('comp1').value },
+        { title: 'Diferenciador', val: document.getElementById('comp2').value },
+        { title: 'Visual/Logo', val: document.getElementById('comp3').value },
+        { title: 'Otra característica', val: document.getElementById('comp4').value }
+      ];
+
+      comps.forEach((c, idx) => {
+        if (c.val) {
+          const compCard = document.createElement('div');
+          compCard.className = "bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-xs";
+          compCard.innerHTML = `<span class="font-bold text-slate-700">Comp. ${idx+1} (${c.title}):</span> ${c.val}`;
+          compContainer.appendChild(compCard);
+        }
+      });
+
+      if (compContainer.children.length === 0) {
+        compContainer.innerHTML = '<span class="text-xs text-slate-400">Sin competencia ingresada.</span>';
+      }
+
+      // Marketing
+      document.getElementById('resTonoVoz').innerText = document.getElementById('tonoVoz').value || 'N/A';
+      document.getElementById('resPersonalidad').innerText = document.getElementById('personalidadMarca').value || 'N/A';
+      document.getElementById('resProposito').innerText = document.getElementById('proposito').value || 'N/A';
+      document.getElementById('resElementosGraficos').innerText = document.getElementById('elementosGraficos').value || 'N/A';
+
+      // Jurídico
+      document.getElementById('resJurTamano').innerText = document.getElementById('jurTamano').value;
+      document.getElementById('resJurEstructura').innerText = document.getElementById('jurEstructura').value || 'N/A';
+      document.getElementById('resJurSector').innerText = document.getElementById('jurSector').value || 'N/A';
+      document.getElementById('resJurCapital').innerText = document.getElementById('jurCapital').value;
+      document.getElementById('resJurOrg').innerText = document.getElementById('jurOrganizacion').value || 'N/A';
+      document.getElementById('resJurEntorno').innerText = document.getElementById('jurEntorno').value;
+
+      // Ocultar Formulario y Mostrar Resumen
+      document.getElementById('brandForm').classList.add('hidden');
+      document.getElementById('summaryReport').classList.remove('hidden');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function volverAEditar() {
+      document.getElementById('summaryReport').classList.add('hidden');
+      document.getElementById('brandForm').classList.remove('hidden');
+    }
+
+    function copiarTexto() {
+      const nombre = document.getElementById('nombreMarca').value || 'Marca';
+      const mision = document.getElementById('mision').value;
+      const vision = document.getElementById('vision').value;
+
+      let texto = `BRIEF DE MARCA: ${nombre}\n\n`;
+      texto += `MISIÓN: ${mision}\n\n`;
+      texto += `VISIÓN: ${vision}\n\n`;
+      texto += `PÚBLICO OBJETIVO:\n- Edad: ${document.getElementById('poEdad').value}\n- Género: ${document.getElementById('poGenero').value}\n- Ubicación: ${document.getElementById('poUbicacion').value}\n\n`;
+      texto += `ESTILO VISUAL:\n- Paleta: ${document.getElementById('paletaColores').value}\n- Estilo: ${document.getElementById('estiloVisual').value}\n`;
+
+      navigator.clipboard.writeText(texto).then(() => {
+        alert("¡Resumen copiado al portapapeles!");
+      });
+    }
+  </script>
+</body>
+</html>
